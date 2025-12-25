@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Mod Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+        }
+
+        .bg-christmas {
+            background: linear-gradient(135deg, #b91c1c 0%, #15803d 50%, #991b1b 100%);
+        }
+
+        .bg-default {
+            background: linear-gradient(135deg, #9333ea 0%, #2563eb 50%, #06b6d4 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 2.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .eye-icon {
+            position: absolute;
+            right: 0.75rem;
+            top: 0.75rem;
+            cursor: pointer;
+            color: #9ca3af;
+        }
+
+        .eye-icon:hover {
+            color: #4b5563;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #15803d;
+        }
+
+        .btn-red {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-red:hover {
+            background: #b91c1c;
+        }
+
+        .error-text {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .game-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .game-icon {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .profile-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .success-animation {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .success-animation.active {
+            display: flex;
+        }
+
+        .success-check {
+            width: 128px;
+            height: 128px;
+            background: #16a34a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: bounce 0.5s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid #d1d5db;
+        }
+
+        .divider span {
+            padding: 0 1rem;
+            color: #6b7280;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .theme-btn {
+            padding: 0.75rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .decorations {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .decoration {
+            position: absolute;
+            font-size: 4rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .icon-option {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            border: 3px solid #d1d5db;
+            transition: all 0.3s;
+            margin: 0 auto;
+        }
+
+        .icon-option:hover {
+            transform: scale(1.1);
+            border-color: #3b82f6;
+        }
+
+        .icon-option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: scale(1.1);
+        }
+
+        .google-account {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .google-account:hover {
+            border-color: #3b82f6;
+            background: #f9fafb;
+        }
+
+        .google-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .star {
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #d1d5db;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        .star.active {
+            color: #fbbf24;
+        }
+
+        .contact-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: left;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // App State
+        let state = {
+            isLoggedIn: false,
+            showUsernamePage: false,
+            showGoogleLogin: false,
+            showIconSelection: false,
+            currentPage: 0,
+            userName: '',
+            tempUsername: '',
+            showWelcome: true,
+            email: '',
+            password: '',
+            showPassword: false,
+            profileIcon: '👤',
+            selectedIcon: '👤',
+            showProfileModal: false,
+            theme: 'christmas',
+            emailError: '',
+            passwordError: '',
+            showSuccessAnimation: false,
+            showForgotPassword: false,
+            isBuffering: false,
+            userRating: 0,
+            hasRated: false
+        };
+
+        // Available profile icons
+        const profileIcons = ['👤', '😊', '🎮', '🚀', '⚡', '🔥'];
+
+        // Games Database
+        const games = [
+            { id: 1, name: 'Subway Surfers Mod', size: '95 MB', icon: '🏃‍♂️', url: 'https://www.subwaysrf.com/' },
+            { id: 2, name: 'Temple Run 2 Mod', size: '82 MB', icon: '🏃', url: 'https://temple-run-2-mod.apktodo.io/' },
+            { id: 3, name: 'Candy Crush Saga Mod', size: '68 MB', icon: '🍬', url: 'https://candy-crush-saga.apkrabi.com/' },
+            { id: 4, name: 'Angry Birds 2 Mod', size: '55 MB', icon: '🐦', url: 'https://angry-birds.apkrabi.com/' },
+            { id: 5, name: 'Fruit Ninja Mod', size: '45 MB', icon: '🍉', url: 'https://modyolo.com/fruit-ninja.html' },
+            { id: 6, name: 'Hill Climb Racing Mod', size: '72 MB', icon: '🚗', url: 'https://hillclimbracingmodi.com/' },
+            { id: 7, name: 'Jetpack Joyride Mod', size: '58 MB', icon: '🚀', url: 'https://modyolo.com/jetpack-joyride.html' },
+            { id: 8, name: 'Crossy Road Mod', size: '62 MB', icon: '🐔', url: 'https://apkpure.com/crossy-road/com.yodo1.crossyroad' },
+            { id: 9, name: 'Doodle Jump Mod', size: '38 MB', icon: '👾', url: 'https://apkpure.com/doodle-jump/com.lima.doodlejump' },
+            { id: 10, name: 'Cut the Rope Mod', size: '48 MB', icon: '🍭', url: 'https://apkpure.com/cut-the-rope/com.zeptolab.ctr.ads' },
+            { id: 11, name: 'Plants vs Zombies Mod', size: '125 MB', icon: '🌻', url: 'https://apkpure.com/plants-vs-zombies-free/com.ea.game.pvzfree_row' },
+            { id: 12, name: 'Minion Rush Mod', size: '88 MB', icon: '👨', url: 'https://apkpure.com/minion-rush/com.gameloft.android.ANMP.GloftDMHM' },
+            { id: 13, name: 'Clash of Clans Mod', size: '145 MB', icon: '⚔️', url: 'https://apkpure.com/clash-of-clans/com.supercell.clashofclans' },
+            { id: 14, name: 'Pokémon GO Mod', size: '165 MB', icon: '⚡', url: 'https://apkpure.com/pok%C3%A9mon-go/com.nianticlabs.pokemongo' },
+            { id: 15, name: 'Among Us Mod', size: '78 MB', icon: '👤', url: 'https://apkpure.com/among-us/com.innersloth.spacemafia' },
+            { id: 16, name: 'PUBG Mobile Lite Mod', size: '580 MB', icon: '🎯', url: 'https://apkpure.com/pubg-mobile-lite/com.tencent.iglite' },
+            { id: 17, name: 'Free Fire Mod', size: '620 MB', icon: '🔥', url: 'https://apkpure.com/free-fire/com.dts.freefireth' },
+            { id: 18, name: 'Call of Duty Mobile Mod', size: '1.8 GB', icon: '🎮', url: 'https://apkpure.com/call-of-duty-mobile/com.activision.callofduty.shooter' },
+            { id: 19, name: 'Roblox Mod', size: '125 MB', icon: '🎲', url: 'https://apkpure.com/roblox/com.roblox.client' },
+            { id: 20, name: 'Minecraft Mod', size: '135 MB', icon: '⛏️', url: 'https://apkpure.com/minecraft-trial/com.mojang.minecraftpe' },
+            { id: 21, name: 'Asphalt 9 Mod', size: '1.5 GB', icon: '🏎️', url: 'https://apkpure.com/asphalt-9-legends/com.gameloft.android.ANMP.GloftA9HM' },
+            { id: 22, name: 'Shadow Fight 2 Mod', size: '115 MB', icon: '🥋', url: 'https://apkpure.com/shadow-fight-2/com.nekki.shadowfight' },
+            { id: 23, name: 'Sonic Dash Mod', size: '95 MB', icon: '🦔', url: 'https://apkpure.com/sonic-dash/com.sega.sonicdash' },
+            { id: 24, name: 'Stack Ball Mod', size: '52 MB', icon: '🎱', url: 'https://apkpure.com/stack-ball/com.azurgames.stackball' },
+            { id: 25, name: 'Geometry Dash Mod', size: '68 MB', icon: '🔷', url: 'https://apkpure.com/geometry-dash-lite/com.robtopx.geometryjumplite' }
+        ];
+
+        // Storage functions
+        const storage = {
+            data: {},
+            
+            get(key) {
+                return this.data[key] ? { value: this.data[key] } : null;
+            },
+            
+            set(key, value) {
+                this.data[key] = value;
+                localStorage.setItem('gameModHub_' + key, value);
+                return { key, value };
+            },
+            
+            delete(key) {
+                delete this.data[key];
+                localStorage.removeItem('gameModHub_' + key);
+                return { key, deleted: true };
+            }
+        };
+
+        // Load from localStorage on init
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('gameModHub_user_data');
+            if (saved) {
+                const userData = JSON.parse(saved);
+                state = { ...state, ...userData };
+            }
+        }
+
+        // Save to localStorage
+        function saveUserData() {
+            const userData = {
+                isLoggedIn: state.isLoggedIn,
+                userName: state.userName,
+                email: state.email,
+                profileIcon: state.profileIcon,
+                theme: state.theme
+            };
+            storage.set('user_data', JSON.stringify(userData));
+        }
+
+        // Get user's Google account info (simulated)
+        function getGoogleAccount() {
+            // This simulates getting the user's Google account
+            // In reality, this would come from Google's OAuth
+            const userEmail = state.email || 'user@gmail.com';
+            const userName = userEmail.split('@')[0];
+            return {
+                email: userEmail,
+                name: userName.charAt(0).toUpperCase() + userName.slice(1),
+                initial: userName.charAt(0).toUpperCase()
+            };
+        }
+
+        // Event Handlers
+        function handleGoogleLogin() {
+            state.showGoogleLogin = true;
+            render();
+        }
+
+        function selectGoogleAccount() {
+            const account = getGoogleAccount();
+            state.tempUsername = account.name;
+            state.showGoogleLogin = false;
+            state.showIconSelection = true;
+            render();
+        }
+
+        function handleLogin() {
+            if (!state.email.endsWith('@gmail.com')) {
+                state.emailError = 'Your Gmail is incorrect. Please use @gmail.com';
+                render();
+                return;
+            }
+
+            const hasNumber = /\d/.test(state.password);
+            const hasLetter = /[a-zA-Z]/.test(state.password);
+
+            if (!hasNumber || !hasLetter) {
+                state.passwordError = 'Password must contain both letters and numbers';
+                render();
+                return;
+            }
+
+            state.emailError = '';
+            state.passwordError = '';
+            state.showSuccessAnimation = true;
+            render();
+
+            setTimeout(() => {
+                state.showSuccessAnimation = false;
+                state.showIconSelection = true;
+                const account = getGoogleAccount();
+                state.tempUsername = account.name;
+                render();
+            }, 2000);
+        }
+
+        function selectIcon(icon) {
+            state.selectedIcon = icon;
+            render();
+        }
+
+        function confirmIconSelection() {
+            if (state.selectedIcon) {
+                state.profileIcon = state.selectedIcon;
+                state.isBuffering = true;
+                render();
+                
+                setTimeout(() => {
+                    state.userName = state.tempUsername.trim() || 'User';
+                    state.isLoggedIn = true;
+                    state.showIconSelection = false;
+                    state.isBuffering = false;
+                    saveUserData();
+                    render();
+                }, 2000);
+            } else {
+                alert('Please select an icon');
+            }
+        }
+
+        function handleLogout() {
+            storage.delete('user_data');
+            state = {
+                ...state,
+                isLoggedIn: false,
+                userName: '',
+                email: '',
+                password: '',
+                profileIcon: '👤',
+                selectedIcon: '👤',
+                currentPage: 0,
+                showWelcome: true,
+                userRating: 0,
+                hasRated: false
+            };
+            render();
+        }
+
+        function handleDownload(url) {
+            window.open(url, '_blank');
+        }
+
+        function getGamesForPage(page) {
+            if (page === 0) return games.slice(0, 10);
+            if (page === 1) return games.slice(10, 15);
+            if (page === 2) return games.slice(15, 20);
+            if (page === 3) return games.slice(20, 25);
+            return [];
+        }
+
+        function rateWebsite(stars) {
+            state.userRating = stars;
+            state.hasRated = true;
+            render();
+            setTimeout(() => {
+                alert('Thank you for rating us ' + stars + ' stars! 🌟');
+            }, 100);
+        }
+
+        // Render Functions
+        function renderGoogleLoginModal() {
+            const account = getGoogleAccount();
+            return `
+                <div class="modal active">
+                    <div class="modal-content">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h2 style="font-size: 1.5rem; font-weight: 700;">Choose an account</h2>
+                            <button onclick="state.showGoogleLogin = false; render();" style="border: none; background: none; font-size: 1.5rem; cursor: pointer;">✕</button>
+                        </div>
+                        
+                        <p style="color: #6b7280; margin-bottom: 1.5rem;">to continue to Game Mod Hub</p>
+
+                        <div class="google-account" onclick="selectGoogleAccount()">
+                            <div class="google-avatar">${account.initial}</div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; color: #111827;">${account.name}</div>
+                                <div style="font-size: 0.875rem; color: #6b7280;">${account.email}</div>
+                            </div>
+                        </div>
+
+                        <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                onclick="selectGoogleAccount()" 
+                                style="margin-top: 1rem;">
+                            Continue as ${account.name}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderIconSelectionPage() {
+            const bgClass = state.theme === 'christmas' ? 'bg-christmas' : 'bg-default';
+            
+            return `
+                <div class="${bgClass}" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+                    ${state.theme === 'christmas' ? `
+                        <div class="decorations">
+                            <div class="decoration" style="top: 10%; left: 10%;">❄️</div>
+                            <div class="decoration" style="top: 20%; right: 20%;">🎄</div>
+                            <div class="decoration" style="bottom: 20%; left: 20%;">🎅</div>
+                            <div class="decoration" style="bottom: 10%; right: 10%;">⛄</div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="card" style="max-width: 28rem; width: 100%; position: relative; z-index: 10;">
+                        <h1 class="text-center" style="font-size: 1.875rem; margin-bottom: 1rem;">
+                            ${state.theme === 'christmas' ? '🎄 Welcome! 🎄' : 'Welcome!'}
+                        </h1>
+                        <p class="text-center" style="color: #6b7280; margin-bottom: 1.5rem;">
+                            Choose your profile icon
+                        </p>
+
+                        <div class="icon-grid">
+                            ${profileIcons.map(icon => `
+                                <div class="icon-option ${state.selectedIcon === icon ? 'selected' : ''}" 
+                                     onclick="selectIcon('${icon}')">
+                                    ${icon}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="input-group" style="margin-top: 1.5rem;">
+                            <span class="input-icon">👤</span>
+                            <input type="text" placeholder="Enter Username" id="usernameInput" 
+                                   value="${state.tempUsername}">
+                        </div>
+
+                        <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                onclick="confirmIconSelection()">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLoginPage() {
+            const bgClass = state.theme === 'christmas' ? 'bg-christmas' : 'bg-default';
+            
+            return `
+                <div class="${bgClass}" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+                    ${state.theme === 'christmas' ? `
+                        <div class="decorations">
+                            <div class="decoration" style="top: 10%; left: 10%;">❄️</div>
+                            <div class="decoration" style="top: 20%; right: 20%;">🎄</div>
+                            <div class="decoration" style="bottom: 20%; left: 20%;">🎅</div>
+                            <div class="decoration" style="bottom: 10%; right: 10%;">⛄</div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="card" style="max-width: 28rem; width: 100%; position: relative; z-index: 10;">
+                        <h1 class="text-center" style="font-size: 1.875rem; margin-bottom: 1.5rem;">
+                            ${state.theme === 'christmas' ? '🎄 Game Mod Hub 🎅' : 'Game Mod Hub'}
+                        </h1>
+                        <p class="text-center" style="color: #6b7280; margin-bottom: 2rem;">
+                            Download your favorite modded games
+                        </p>
+
+                        <div class="input-group">
+                            <span class="input-icon">📧</span>
+                            <input type="email" placeholder="Email" id="emailInput" 
+                                   value="${state.email}" 
+                                   style="${state.emailError ? 'border-color: #dc2626;' : ''}">
+                        </div>
+                        ${state.emailError ? `<p class="error-text">${state.emailError}</p>` : ''}
+
+                        <div class="input-group">
+                            <span class="input-icon">🔒</span>
+                            <input type="${state.showPassword ? 'text' : 'password'}" 
+                                   placeholder="Password" 
+                                   id="passwordInput" 
+                                   value="${state.password}"
+                                   style="${state.passwordError ? 'border-color: #dc2626;' : ''}">
+                            <span class="eye-icon" onclick="togglePassword()">
+                                ${state.showPassword ? '👁️' : '👁️‍🗨️'}
+                            </span>
+                        </div>
+                        ${state.passwordError ? `<p class="error-text">${state.passwordError}</p>` : ''}
+
+                        <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                onclick="handleLogin()" 
+                                style="margin-top: 1rem;">
+                            Login
+                        </button>
+
+                        <button class="btn" onclick="showForgotPassword()" 
+                                style="margin-top: 0.5rem; background: transparent; color: #6b7280;">
+                            Forgot Password?
+                        </button>
+
+                        <div class="divider"><span>OR</span></div>
+
+                        <button class="btn" onclick="handleGoogleLogin()" 
+                                style="background: white; border: 2px solid #d1d5db; color: #374151; margin-bottom: 1rem;">
+                            <span style="font-size: 1.25rem;">G</span> Login with Google
+                        </button>
+
+                        <button class="btn btn-success" onclick="handleLogin()">
+                            Create Account
+                        </button>
+
+                        <button class="btn" onclick="handleLogin()" 
+                                style="margin-top: 0.5rem; background: transparent; color: ${state.theme === 'christmas' ? '#dc2626' : '#3b82f6'};">
+                            Create Later
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMainPage() {
+            const bgClass = state.theme === 'christmas' ? 'bg-christmas' : 'bg-default';
+            const totalPages = 4;
+            
+            if (state.currentPage === totalPages) {
+                return `
+                    <div class="${bgClass}" style="min-height: 100vh; padding: 2rem;">
+                        <div class="container" style="position: relative; z-index: 10;">
+                            <div class="text-center">
+                                <h1 style="font-size: 4rem; color: white; margin-bottom: 1rem;">
+                                    ${state.theme === 'christmas' ? '🎄 Thank You! 🎅' : 'Thank You!'}
+                                </h1>
+                                <p style="font-size: 1.5rem; color: white; margin-bottom: 2rem;">~ by Aayush Dubey</p>
+                            </div>
+
+                            <div class="contact-section" style="max-width: 600px; margin: 2rem auto;">
+                                <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #111827;">📞 Contact Us</h2>
+                                <div class="contact-info">
+                                    <div class="contact-item">
+                                        <span style="font-weight: 600;">📧 Email:</span>
+                                        <a href="mailto:dubeyaayush501888@gmail.com" style="color: #3b82f6; text-decoration: none;">
+                                            dubeyaayush501888@gmail.com
+                                        </a>
+                                    </div>
+                                    <div class="contact-item">
+                                        <span style="font-weight: 600;">📱 Phone:</span>
+                                        <a href="tel:7039464122" style="color: #3b82f6; text-decoration: none;">
+                                            7039464122
+                                        </a>
+                                    </div>
+                                    <div class="contact-item" style="color: #6b7280; font-size: 0.875rem;">
+                                        ⏰ Available for calls: 11 AM to 7 PM
+                                    </div>
+                                    <div class="contact-item" style="margin-top: 0.5rem;">
+                                        <span style="font-weight: 600;">💬 For any inquiry, feel free to reach out!</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="contact-section" style="max-width: 600px; margin: 2rem auto;">
+                                <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; text-align: center; color: #111827;">⭐ Rate Our Website</h2>
+                                <p style="text-align: center; color: #6b7280; margin-bottom: 1rem;">
+                                    How would you rate your experience?
+                                </p>
+                                <div class="star-rating">
+                                    ${[1, 2, 3, 4, 5].map(star => `
+                                        <span class="star ${state.userRating >= star ? 'active' : ''}" 
+                                              onclick="rateWebsite(${star})">
+                                            ${state.userRating >= star ? '⭐' : '☆'}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                                ${state.hasRated ? `
+                                    <p style="text-align: center; color: #16a34a; font-weight: 600; margin-top: 1rem;">
+                                        Thank you for rating us ${state.userRating} star${state.userRating !== 1 ? 's' : ''}! 🌟
+                                    </p>
+                                ` : ''}
+                            </div>
+
+                            <div style="text-align: center; margin-top: 2rem;">
+                                <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                        onclick="goToPage(0)" 
+                                        style="max-width: 300px; margin: 0 auto;">
+                                    ← Back to Games
+                                </button>
+                            </div>
+
+                            <div style="text-align: center; margin-top: 3rem; padding-top: 2rem; border-top: 2px solid rgba(255,255,255,0.2);">
+                                <p style="color: white; font-size: 0.875rem;">
+                                    © 2024 Game Mod Hub. All rights reserved.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const currentGames = getGamesForPage(state.currentPage);
+            
+            return `
+                <div class="${bgClass}" style="min-height: 100vh; position: relative;">
+                    ${state.theme === 'christmas' ? `
+                        <div class="decorations">
+                            <div class="decoration" style="top: 10%; left: 10%;">❄️</div>
+                            <div class="decoration" style="top: 20%; right: 20%;">🎄</div>
+                            <div class="decoration" style="top: 40%; left: 25%;">🎅</div>
+                            <div class="decoration" style="top: 60%; right: 30%;">⛄</div>
+                        </div>
+                    ` : ''}
+
+                    <div class="container" style="position: relative; z-index: 10;">
+                        <div class="header">
+                            <h1 onclick="goToPage(0); state.showWelcome = true; render();">
+                                ${state.theme === 'christmas' ? '🎄 Game Mod Hub 🎅' : 'Game Mod Hub'}
+                            </h1>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <button class="profile-btn" onclick="showProfileModal()">
+                                    <div class="profile-img">${state.profileIcon}</div>
+                                    <span style="font-weight: 600;">${state.userName}</span>
+                                </button>
+                                <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                        onclick="handleLogout()" 
+                                        style="width: auto; padding: 0.5rem 1rem;">
+                                    Logout
+                                </button>
+                            </div>
+                        </div>
+
+                        ${state.showWelcome && state.currentPage === 0 ? `
+                            <div class="welcome-card">
+                                <h2 style="font-size: 3rem; margin-bottom: 1rem;">
+                                    ${state.theme === 'christmas' ? '🎄 Welcome to Game Mod Hub! 🎅' : 'Welcome to Game Mod Hub!'}
+                                </h2>
+                                <p style="font-size: 1.25rem; color: #6b7280;">
+                                    ${state.theme === 'christmas' ? 
+                                        'Download the best modded mobile games this Christmas! 🎁' : 
+                                        'Download the best modded mobile games for free'}
+                                </p>
+                            </div>
+                        ` : ''}
+
+                        ${state.currentPage > 0 ? `
+                            <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                    onclick="previousPage()" 
+                                    style="width: auto; padding: 0.75rem 1.5rem; margin-bottom: 1.5rem;">
+                                ← Back
+                            </button>
+                        ` : ''}
+
+                        <div class="game-grid">
+                            ${currentGames.map(game => `
+                                <div class="game-card">
+                                    <div class="game-icon">${game.icon}</div>
+                                    <h3 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem; text-align: center;">
+                                        ${game.name}
+                                    </h3>
+                                    <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem; text-align: center;">
+                                        ${game.size}
+                                    </p>
+                                    <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                            onclick="handleDownload('${game.url}')">
+                                        📥 Install
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="pagination">
+                            ${state.currentPage > 0 ? `
+                                <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                        onclick="previousPage()" 
+                                        style="width: auto; padding: 0.75rem 1.5rem;">
+                                    ← Back
+                                </button>
+                            ` : ''}
+                            
+                            <span style="color: white; font-weight: 600; font-size: 1.125rem;">
+                                Page ${state.currentPage + 1} out of ${totalPages}
+                            </span>
+
+                            ${state.currentPage < totalPages - 1 ? `
+                                <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                        onclick="nextPage()" 
+                                        style="width: auto; padding: 0.75rem 1.5rem;">
+                                    Next →
+                                </button>
+                            ` : ''}
+
+                            ${state.currentPage === totalPages - 1 ? `
+                                <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                        onclick="goToPage(${totalPages})" 
+                                        style="width: auto; padding: 0.75rem 1.5rem;">
+                                    Finish →
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            let html = '';
+            
+            if (state.showForgotPassword) {
+                const bgClass = state.theme === 'christmas' ? 'bg-christmas' : 'bg-default';
+                html = `
+                    <div class="${bgClass}" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+                        <div class="card" style="max-width: 28rem; width: 100%;">
+                            <h1 class="text-center" style="font-size: 1.875rem; margin-bottom: 1.5rem;">
+                                Forgot Password?
+                            </h1>
+                            <p class="text-center" style="color: #6b7280; margin-bottom: 1.5rem;">
+                                Enter your email to reset your password
+                            </p>
+                            <div class="input-group">
+                                <span class="input-icon">📧</span>
+                                <input type="email" placeholder="Email">
+                            </div>
+                            <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                    onclick="alert('Password reset link sent!'); hideForgotPassword();">
+                                Send Reset Link
+                            </button>
+                            <button class="btn" onclick="hideForgotPassword()" 
+                                    style="margin-top: 0.5rem; background: transparent; color: ${state.theme === 'christmas' ? '#dc2626' : '#3b82f6'};">
+                                Back to Login
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (!state.isLoggedIn) {
+                if (state.showIconSelection) {
+                    html = renderIconSelectionPage();
+                } else {
+                    html = renderLoginPage();
+                }
+            } else {
+                html = renderMainPage();
+            }
+
+            // Add Google Login Modal
+            if (state.showGoogleLogin) {
+                html += renderGoogleLoginModal();
+            }
+
+            // Add loading overlay
+            if (state.isBuffering) {
+                html += `
+                    <div class="loading active">
+                        <div style="text-align: center;">
+                            <div class="spinner"></div>
+                            <p style="color: white; font-size: 1.25rem; margin-top: 1rem; font-weight: 600;">Loading...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Add success animation
+            if (state.showSuccessAnimation) {
+                html += `
+                    <div class="success-animation active">
+                        <div style="background: white; border-radius: 50%; padding: 2rem;">
+                            <div class="success-check">
+                                <svg style="width: 80px; height: 80px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <p style="text-align: center; margin-top: 1rem; font-size: 1.5rem; font-weight: 700; color: #16a34a;">Success!</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Add profile modal
+            if (state.showProfileModal) {
+                html += `
+                    <div class="modal active">
+                        <div class="modal-content">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <h2 style="font-size: 1.5rem; font-weight: 700;">Customize Profile</h2>
+                                <button onclick="hideProfileModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer;">✕</button>
+                            </div>
+
+                            <div style="text-align: center; margin-bottom: 1.5rem;">
+                                <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem;">Select your profile icon:</p>
+                                <div class="icon-grid" style="max-width: 300px; margin: 0 auto;">
+                                    ${profileIcons.map(icon => `
+                                        <div class="icon-option ${state.profileIcon === icon ? 'selected' : ''}" 
+                                             onclick="changeProfileIcon('${icon}')" 
+                                             style="width: 60px; height: 60px; font-size: 2rem;">
+                                            ${icon}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem;">Username</label>
+                                <input type="text" id="profileUsername" value="${state.userName}" 
+                                       style="width: 100%; padding: 0.5rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem;">
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem;">Theme</label>
+                                <div class="theme-grid">
+                                    <button class="theme-btn" onclick="changeTheme('default')" 
+                                            style="background: ${state.theme === 'default' ? '#3b82f6' : '#e5e7eb'}; color: ${state.theme === 'default' ? 'white' : '#374151'};">
+                                        Default
+                                    </button>
+                                    <button class="theme-btn" onclick="changeTheme('christmas')" 
+                                            style="background: ${state.theme === 'christmas' ? '#dc2626' : '#e5e7eb'}; color: ${state.theme === 'christmas' ? 'white' : '#374151'};">
+                                        🎄 Christmas
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button class="btn ${state.theme === 'christmas' ? 'btn-red' : 'btn-primary'}" 
+                                    onclick="saveProfile()">
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            app.innerHTML = html;
+
+            // Add event listeners after render
+            if (!state.isLoggedIn && !state.showIconSelection) {
+                const emailInput = document.getElementById('emailInput');
+                const passwordInput = document.getElementById('passwordInput');
+                if (emailInput) {
+                    emailInput.addEventListener('input', (e) => {
+                        state.email = e.target.value;
+                        state.emailError = '';
+                    });
+                }
+                if (passwordInput) {
+                    passwordInput.addEventListener('input', (e) => {
+                        state.password = e.target.value;
+                        state.passwordError = '';
+                    });
+                    passwordInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') handleLogin();
+                    });
+                }
+            }
+
+            if (state.showIconSelection) {
+                const usernameInput = document.getElementById('usernameInput');
+                if (usernameInput) {
+                    usernameInput.addEventListener('input', (e) => {
+                        state.tempUsername = e.target.value;
+                    });
+                    usernameInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') confirmIconSelection();
+                    });
+                }
+            }
+        }
+
+        // Helper functions
+        function togglePassword() {
+            state.showPassword = !state.showPassword;
+            render();
+        }
+
+        function showForgotPassword() {
+            state.showForgotPassword = true;
+            render();
+        }
+
+        function hideForgotPassword() {
+            state.showForgotPassword = false;
+            render();
+        }
+
+        function showProfileModal() {
+            state.showProfileModal = true;
+            render();
+        }
+
+        function hideProfileModal() {
+            state.showProfileModal = false;
+            render();
+        }
+
+        function changeTheme(theme) {
+            state.theme = theme;
+            render();
+        }
+
+        function changeProfileIcon(icon) {
+            state.profileIcon = icon;
+            render();
+        }
+
+        function saveProfile() {
+            const usernameInput = document.getElementById('profileUsername');
+            if (usernameInput) {
+                state.userName = usernameInput.value;
+            }
+            saveUserData();
+            hideProfileModal();
+        }
+
+        function nextPage() {
+            state.showWelcome = false;
+            state.isBuffering = true;
+            render();
+            
+            setTimeout(() => {
+                state.currentPage++;
+                state.isBuffering = false;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 2000);
+        }
+
+        function previousPage() {
+            state.isBuffering = true;
+            render();
+            
+            setTimeout(() => {
+                state.currentPage--;
+                state.isBuffering = false;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 2000);
+        }
+
+        function goToPage(page) {
+            state.currentPage = page;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize app
+        loadFromLocalStorage();
+        render();
+    </script>
+</body>
+</html>
